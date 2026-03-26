@@ -1,0 +1,26 @@
+filename,category,description,type
+01_burst_process_launcher.bat,Process-heavy,Launches bursts of harmless child commands and writes logs,batch
+02_repeated_shell_wrapper.bat,Process-heavy,Parent wrapper repeatedly calls helper_echo.bat,batch
+03_deep_process_tree.bat,Process-heavy,Parent->child->grandchild process chain using helper batch files,batch
+04_mixed_interpreter_runner.bat,Process-heavy,"Alternates batch, PowerShell, and Python helpers if Python exists",batch
+05_rapid_process_churn.bat,Process-heavy,Starts/ends benign utilities and captures tasklist/ipconfig,batch
+06_system_info_collector.bat,Enumeration-style,"Collects systeminfo, whoami, hostname, ver",batch
+07_process_lister.bat,Enumeration-style,Repeated tasklist snapshots,batch
+08_network_config_collector.bat,Enumeration-style,"Collects ipconfig, arp, route, and netstat",batch
+09_user_group_enumerator.bat,Enumeration-style,"Runs net user, net localgroup, whoami /all",batch
+10_directory_inventory_scanner.bat,Enumeration-style,Recursively inventories C:\LabSamples,batch
+11_mass_file_creator.ps1,File-system activity,Creates many tiny files under C:\LabSamples,powershell
+12_rename_storm.ps1,File-system activity,Renames harmless files back and forth,powershell
+13_copy_fan_out.ps1,File-system activity,Copies one harmless seed file into many folders,powershell
+14_extension_changer.ps1,File-system activity,Changes harmless file extensions repeatedly,powershell
+15_archive_churn.ps1,File-system activity,Compresses and removes zip archives of harmless files,powershell
+16_long_commandline_runner.bat,Command-line / scripting,Produces long command-line strings in benign echo commands,batch
+17_base64_string_processor.ps1,Command-line / scripting,Encodes and decodes harmless strings locally,powershell
+18_env_variable_heavy.bat,Command-line / scripting,"Creates, logs, and clears many temporary environment variables",batch
+19_looping_powershell_utility.ps1,Command-line / scripting,Writes repeated local inventory reports,powershell
+20_helper_drop_simulation.bat,Command-line / scripting,"Copies helper file to temp, runs it, and deletes it",batch
+21_localhost_connector.ps1,Network-noise,Attempts TCP connections to 127.0.0.1:9001,powershell
+22_test_web_requester.ps1,Network-noise,Attempts benign HTTP GET requests to localhost:8080,powershell
+23_dns_heavy_script.ps1,Network-noise,Repeatedly resolves benign hostnames,powershell
+24_upload_simulator.ps1,Network-noise,Attempts benign HTTP POST requests to localhost:8080/upload,powershell
+25_beacon_style_timer.ps1,Network-noise,Writes timestamps and attempts localhost pings,powershell

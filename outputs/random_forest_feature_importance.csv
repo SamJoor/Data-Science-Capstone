@@ -1,0 +1,14 @@
+feature,feature_display,importance
+ratio_system_directory_writes,Ratio of system directory writes,0.0
+persistence_key_modifications,Persistence-related registry modifications,0.0
+unique_ports_contacted,Unique ports contacted,0.0037735163861917754
+total_dns_queries,Total DNS queries,0.00450530819064538
+unique_destination_ips,Unique destination IPs,0.00533972700351893
+total_outbound_connections,Total outbound connections,0.007469235801499421
+unique_directories_modified,Unique directories modified,0.06394051454696555
+max_process_tree_depth,Maximum process tree depth,0.07502244732462125
+total_registry_modification_events,Total registry modification events,0.0931496402861795
+total_file_write_events,Total file write events,0.11702018783907299
+max_command_line_length,Maximum command-line length,0.1855415538618171
+unique_process_names,Unique process names,0.21821147888061568
+total_process_creation_events,Total process creation events,0.22602638987887236

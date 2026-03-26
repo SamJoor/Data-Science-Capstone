@@ -1,0 +1,120 @@
+from pathlib import Path
+import json
+import joblib
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+)
+
+DATA_DIR = Path("data")
+OUTPUT_DIR = Path("outputs")
+MODEL_DIR = OUTPUT_DIR / "models"
+
+DATASET = DATA_DIR / "model_dataset.csv"
+TRAIN_TEST_PREDICTIONS = OUTPUT_DIR / "test_predictions.csv"
+METRICS_FILE = OUTPUT_DIR / "metrics.json"
+
+FEATURE_COLUMNS = [
+    "total_process_creation_events",
+    "unique_process_names",
+    "max_process_tree_depth",
+    "total_file_write_events",
+    "unique_directories_modified",
+    "ratio_system_directory_writes",
+    "total_registry_modification_events",
+    "persistence_key_modifications",
+    "total_outbound_connections",
+    "unique_destination_ips",
+    "unique_ports_contacted",
+]
+
+def compute_metrics(y_true, y_pred, y_prob):
+    return {
+        "accuracy": float(accuracy_score(y_true, y_pred)),
+        "precision": float(precision_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "recall": float(recall_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "f1": float(f1_score(y_true, y_pred, pos_label=1, zero_division=0)),
+        "roc_auc": float(roc_auc_score(y_true, y_prob)),
+    }
+
+def main():
+    if not DATASET.exists():
+        raise FileNotFoundError(f"Missing dataset: {DATASET}")
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
+    df = pd.read_csv(DATASET)
+
+    X = df[FEATURE_COLUMNS].copy()
+    y = df["label"].map({"benign": 0, "malware": 1})
+
+    X_train, X_test, y_train, y_test, test_meta = train_test_split(
+        X,
+        y,
+        df[["sample_name", "label"]],
+        test_size=0.30,
+        random_state=42,
+        stratify=y,
+    )
+
+    logistic_model = Pipeline([
+        ("scaler", StandardScaler()),
+        ("clf", LogisticRegression(max_iter=2000, random_state=42))
+    ])
+
+    rf_model = RandomForestClassifier(
+        n_estimators=300,
+        random_state=42,
+        class_weight="balanced"
+    )
+
+    logistic_model.fit(X_train, y_train)
+    rf_model.fit(X_train, y_train)
+
+    lr_pred = logistic_model.predict(X_test)
+    lr_prob = logistic_model.predict_proba(X_test)[:, 1]
+
+    rf_pred = rf_model.predict(X_test)
+    rf_prob = rf_model.predict_proba(X_test)[:, 1]
+
+    metrics = {
+        "logistic_regression": compute_metrics(y_test, lr_pred, lr_prob),
+        "random_forest": compute_metrics(y_test, rf_pred, rf_prob),
+        "feature_columns": FEATURE_COLUMNS,
+        "train_size": int(len(X_train)),
+        "test_size": int(len(X_test)),
+    }
+
+    joblib.dump(logistic_model, MODEL_DIR / "logistic_regression.joblib")
+    joblib.dump(rf_model, MODEL_DIR / "random_forest.joblib")
+
+    pred_df = test_meta.copy().reset_index(drop=True)
+    pred_df["true_label_num"] = y_test.reset_index(drop=True)
+    pred_df["lr_pred"] = lr_pred
+    pred_df["lr_prob_malware"] = lr_prob
+    pred_df["rf_pred"] = rf_pred
+    pred_df["rf_prob_malware"] = rf_prob
+    pred_df.to_csv(TRAIN_TEST_PREDICTIONS, index=False)
+
+    with open(METRICS_FILE, "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
+
+    print("Saved models to:", MODEL_DIR)
+    print("Saved metrics to:", METRICS_FILE)
+    print("Saved test predictions to:", TRAIN_TEST_PREDICTIONS)
+    print("\nMetrics:")
+    print(json.dumps(metrics, indent=2))
+
+if __name__ == "__main__":
+    main()

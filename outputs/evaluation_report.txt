@@ -1,0 +1,24 @@
+Model Evaluation Report
+=======================
+
+Train size: 35
+Test size: 15
+
+Logistic Regression Metrics:
+  accuracy: 0.8667
+  precision: 1.0000
+  recall: 0.7143
+  f1: 0.8333
+  roc_auc: 0.8929
+
+Random Forest Metrics:
+  accuracy: 0.8667
+  precision: 0.8571
+  recall: 0.8571
+  f1: 0.8571
+  roc_auc: 0.9821
+
+Figures:
+  outputs\confusion_matrix_logistic.png
+  outputs\confusion_matrix_random_forest.png
+  outputs\roc_curve.png
