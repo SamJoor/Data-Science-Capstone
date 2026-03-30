@@ -1,0 +1,27 @@
+data/
+Dataset and files for modeling.
+
+outputs/
+outputs from scripts
+
+outputs/models/
+Trained models
+
+clean_dataset.py
+Cleans the dataset and preps it for modeling
+
+train_models.py
+Trains models and saves results.
+
+evaluate_models.py
+Creates evaluation plots and summaries.
+
+make_figures.py
+Generates figures.
+
+Libraries used:
+
+pandas
+scikit-learn
+matplotlib
+joblib
